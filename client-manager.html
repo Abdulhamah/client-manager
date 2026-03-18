@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvestDesk — Client Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f0f4ff;
+  --surface:   #ffffff;
+  --surface2:  #f5f7ff;
+  --surface3:  #eef0fb;
+  --border:    #dde3f7;
+  --border2:   #c7d0f0;
+  --accent:    #6366f1;
+  --accent2:   #4f46e5;
+  --gold:      #f59e0b;
+  --blue:      #3b82f6;
+  --red:       #ef4444;
+  --orange:    #f97316;
+  --purple:    #8b5cf6;
+  --green:     #10b981;
+  --pink:      #ec4899;
+  --text:      #1e1b4b;
+  --text2:     #6b7280;
+  --muted:     #a0aec0;
+  --sidebar-w: 230px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; height: 100vh; display: flex; overflow: hidden; }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--accent);
+  border-right: none;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 10;
+}
+.sidebar-logo {
+  padding: 1.4rem 1.3rem 1.1rem;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.logo-icon {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.logo-text h1 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.logo-text p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.52rem;
+  color: rgba(255,255,255,0.55);
+  margin-top: 0.1rem;
+}
+
+.sidebar-nav { padding: 1.1rem 0.7rem; flex: 1; }
+.nav-section { font-family: 'JetBrains Mono', monospace; font-size: 0.52rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.1em; padding: 0 0.7rem; margin-bottom: 0.5rem; margin-top: 0.8rem; }
+.nav-section:first-child { margin-top: 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.65);
+  transition: all 0.15s;
+  margin-bottom: 0.1rem;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,0.12); color: #ffffff; }
+.nav-item.active { background: rgba(255,255,255,0.2); color: #ffffff; font-weight: 600; }
+.nav-item.active .nav-icon { color: #ffffff; }
+.nav-icon { font-size: 0.95rem; width: 16px; text-align: center; }
+
+.sidebar-footer {
+  padding: 1rem 1.3rem;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+.sidebar-footer-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: rgba(255,255,255,0.5);
+}
+.sidebar-footer-name strong { color: #ffffff; font-weight: 700; }
+
+/* ── Main ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 2rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  gap: 1rem;
+  box-shadow: 0 1px 3px rgba(99,102,241,0.08);
+}
+.topbar-left { display: flex; align-items: center; gap: 0.8rem; }
+.topbar-title { font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
+.topbar-breadcrumb { font-size: 0.72rem; color: var(--muted); }
+.topbar-right { display: flex; align-items: center; gap: 1.2rem; flex-shrink: 0; }
+
+.ticker-bar {
+  display: flex;
+  gap: 1.1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+}
+.ticker-item { display: flex; gap: 0.3rem; align-items: center; }
+.ticker-sym { color: var(--muted); }
+.ticker-price { color: var(--text); font-weight: 600; }
+.ticker-chg.up { color: var(--green); }
+.ticker-chg.dn { color: var(--red); }
+
+.content { flex: 1; overflow-y: auto; padding: 1.6rem 2rem; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 0.45rem 1rem;
+  border-radius: 7px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text2);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.77rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(99,102,241,0.05); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.btn-danger { border-color: rgba(239,68,68,0.35); color: var(--red); background: rgba(239,68,68,0.05); }
+.btn-danger:hover { background: var(--red); color: #fff; border-color: var(--red); }
+.btn-ghost { border-color: transparent; background: transparent; }
+.btn-ghost:hover { background: var(--surface2); border-color: var(--border); color: var(--text); }
+.btn-sm { padding: 0.3rem 0.65rem; font-size: 0.72rem; }
+.btn-xs { padding: 0.2rem 0.5rem; font-size: 0.68rem; }
+
+/* ── Stat cards ── */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.1rem 1.3rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+  box-shadow: 0 1px 4px rgba(99,102,241,0.06);
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--purple), var(--pink));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.stat-card:hover { border-color: var(--accent); box-shadow: 0 4px 16px rgba(99,102,241,0.12); }
+.stat-card:hover::before { opacity: 1; }
+.stat-icon { font-size: 1.3rem; margin-bottom: 0.7rem; }
+.stat-label { font-size: 0.68rem; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+.stat-value { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
+.stat-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--text2); margin-top: 0.35rem; }
+.stat-sub.up { color: var(--green); }
+.stat-sub.dn { color: var(--red); }
+
+/* ── Panels ── */
+.dash-grid { display: grid; grid-template-columns: 1fr 320px; gap: 1.2rem; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(99,102,241,0.06);
+}
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 1.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.panel-title { font-size: 0.82rem; font-weight: 700; letter-spacing: -0.01em; }
+.panel-body { padding: 1.1rem 1.3rem; }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.77rem; }
+th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.55rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  font-weight: 500;
+}
+td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.015); }
+.td-right { text-align: right; }
+.td-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 20px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border: 1px solid;
+}
+.badge-green  { color: #059669;  border-color: rgba(16,185,129,0.35);  background: rgba(16,185,129,0.1); }
+.badge-red    { color: #dc2626;  border-color: rgba(239,68,68,0.35);   background: rgba(239,68,68,0.1); }
+.badge-blue   { color: #2563eb;  border-color: rgba(59,130,246,0.35);  background: rgba(59,130,246,0.1); }
+.badge-gold   { color: #d97706;  border-color: rgba(245,158,11,0.35);  background: rgba(245,158,11,0.1); }
+.badge-purple { color: #7c3aed;  border-color: rgba(139,92,246,0.35);  background: rgba(139,92,246,0.1); }
+.badge-orange { color: #ea580c;  border-color: rgba(249,115,22,0.35);  background: rgba(249,115,22,0.1); }
+.badge-muted  { color: var(--text2);  border-color: var(--border);  background: var(--surface2); }
+
+/* ── Client cards ── */
+.clients-toolbar {
+  display: flex;
+  gap: 0.7rem;
+  margin-bottom: 1.3rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 1rem 0.5rem 2.1rem;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.77rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-box input:focus { border-color: var(--accent); }
+.search-box input::placeholder { color: var(--muted); }
+.search-icon { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.75rem; pointer-events: none; }
+select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 0.5rem 0.85rem;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  outline: none;
+  cursor: pointer;
+}
+select:focus { border-color: var(--accent); }
+
+.clients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.1rem; }
+.client-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  transition: all 0.2s;
+  position: relative;
+  box-shadow: 0 1px 4px rgba(99,102,241,0.06);
+}
+.client-card:hover { border-color: var(--accent); box-shadow: 0 8px 24px rgba(99,102,241,0.14); transform: translateY(-2px); }
+.client-card-header { display: flex; align-items: flex-start; gap: 0.85rem; margin-bottom: 0.9rem; }
+.client-avatar {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+  letter-spacing: -0.02em;
+}
+.client-info { flex: 1; min-width: 0; }
+.client-info-name { font-weight: 700; font-size: 0.88rem; margin-bottom: 0.18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.client-info-id { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--text2); }
+.client-card-actions { display: flex; gap: 0.3rem; opacity: 0; transition: opacity 0.2s; }
+.client-card:hover .client-card-actions { opacity: 1; }
+.client-badges { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.client-card-footer { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.client-portfolio-val { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em; }
+.client-portfolio-lbl { font-size: 0.6rem; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.15rem; }
+.client-pnl { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 600; }
+.client-card-click { cursor: pointer; }
+
+/* ── Detail ── */
+.detail-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.3rem 1.5rem;
+  margin-bottom: 1.3rem;
+}
+.detail-top { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1rem; }
+.detail-avatar {
+  width: 56px; height: 56px;
+  border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.detail-name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; }
+.detail-id { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--text2); margin-top: 0.2rem; }
+.detail-actions { margin-left: auto; display: flex; gap: 0.45rem; }
+.detail-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.8rem; }
+.detail-meta-item .stat-label { margin-bottom: 0.25rem; }
+.detail-meta-item .val { font-size: 0.8rem; font-weight: 500; }
+
+/* ── Allocation ── */
+.alloc-bar { margin-bottom: 0.65rem; }
+.alloc-label { display: flex; justify-content: space-between; font-size: 0.68rem; margin-bottom: 0.22rem; }
+.alloc-ticker { font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; }
+.alloc-pct { color: var(--text2); font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; }
+.alloc-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.alloc-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* ── Risk bars ── */
+.risk-item { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+.risk-bar-wrap { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.risk-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s; }
+.risk-label { font-size: 0.67rem; font-weight: 500; color: var(--text2); width: 85px; }
+.risk-count { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; font-weight: 700; width: 18px; text-align: right; }
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(30,27,75,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  width: 560px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(99,102,241,0.18);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 0.95rem; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; transition: color 0.15s; padding: 0.2rem; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 1.3rem 1.5rem; }
+.modal-footer { padding: 0.9rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.5rem; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+.form-group.full { grid-column: 1/-1; }
+.form-label { font-size: 0.65rem; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+.form-input {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  border-radius: 7px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.78rem;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--muted); }
+textarea.form-input { resize: vertical; min-height: 65px; font-family: 'Inter', sans-serif; }
+
+/* ── Empty ── */
+.empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+.empty-icon { font-size: 2.2rem; margin-bottom: 0.7rem; opacity: 0.3; }
+.empty p { font-size: 0.78rem; }
+
+/* ── Toasts ── */
+.toast-wrap { position: fixed; top: 1.2rem; right: 1.2rem; z-index: 300; display: flex; flex-direction: column; gap: 0.4rem; }
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  animation: slideIn 0.2s ease;
+  min-width: 200px;
+  box-shadow: 0 4px 16px rgba(99,102,241,0.12);
+}
+.toast.success { border-color: rgba(16,185,129,0.5); color: #059669; }
+.toast.error   { border-color: rgba(239,68,68,0.5);  color: var(--red); }
+@keyframes slideIn { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ── Confirm ── */
+.confirm-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(30,27,75,0.5);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.confirm-overlay.open { display: flex; }
+.confirm-box {
+  background: var(--surface);
+  border: 1px solid rgba(239,68,68,0.35);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 360px;
+  width: 90vw;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(99,102,241,0.15);
+}
+.confirm-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.confirm-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.45rem; }
+.confirm-msg { font-size: 0.75rem; color: var(--text2); margin-bottom: 1.4rem; line-height: 1.6; }
+.confirm-btns { display: flex; gap: 0.5rem; justify-content: center; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── Live dot ── */
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+/* ── Divider ── */
+.divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+/* ── Info rows ── */
+.info-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.77rem; }
+.info-label { color: var(--text2); min-width: 70px; font-size: 0.7rem; }
+
+@media (max-width: 900px) {
+  .sidebar { width: 58px; }
+  .sidebar-logo p, .logo-text, .nav-item span:last-child, .sidebar-footer { display: none; }
+  .logo-icon { margin: 0 auto; }
+  .sidebar-logo { justify-content: center; }
+  .nav-icon { width: auto; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .content { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📈</div>
+    <div class="logo-text">
+      <h1>InvestDesk</h1>
+      <p>// portfolio manager</p>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">⊞</span><span>Dashboard</span>
+    </button>
+    <div class="nav-section">Management</div>
+    <button class="nav-item" onclick="navigate('clients')" id="nav-clients">
+      <span class="nav-icon">◉</span><span>Clients</span>
+    </button>
+    <button class="nav-item" onclick="navigate('transactions')" id="nav-transactions">
+      <span class="nav-icon">⇄</span><span>Transactions</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:rgba(255,255,255,0.4);margin-bottom:0.3rem">Made by</div>
+    <div style="color:#ffffff;font-weight:700;font-size:0.8rem;letter-spacing:-0.01em">Abdulrazzak Kouwider</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:0.5rem;color:rgba(255,255,255,0.3);margin-top:0.2rem">InvestDesk v1.0</div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <span class="live-dot"></span>
+    </div>
+    <div class="topbar-right">
+      <div class="ticker-bar" id="tickerBar"></div>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+  <div style="padding:0.6rem 2rem;border-top:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+    <span style="font-size:0.68rem;color:var(--muted)">InvestDesk — Client Portfolio Manager</span>
+    <span style="font-size:0.7rem;font-weight:600;color:var(--accent)">Made by Abdulrazzak Kouwider</span>
+  </div>
+</div>
+
+<!-- Client Modal -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="clientModalTitle">Add Client</div>
+      <button class="modal-close" onclick="closeModal('clientModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input class="form-input" id="f-name" placeholder="John Smith" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input class="form-input" id="f-email" type="email" placeholder="john@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input class="form-input" id="f-phone" placeholder="+1 555-0100" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Client Type</label>
+          <select class="form-input" id="f-type">
+            <option>Individual</option>
+            <option>Institutional</option>
+            <option>Corporate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Risk Profile</label>
+          <select class="form-input" id="f-risk">
+            <option>Conservative</option>
+            <option>Moderate</option>
+            <option>Aggressive</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="f-status">
+            <option>Active</option>
+            <option>Inactive</option>
+            <option>Prospect</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cash Balance ($)</label>
+          <input class="form-input" id="f-cash" type="number" placeholder="10000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Join Date</label>
+          <input class="form-input" id="f-date" type="date" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Address</label>
+          <input class="form-input" id="f-address" placeholder="123 Wall St, New York, NY" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Notes</label>
+          <textarea class="form-input" id="f-notes" placeholder="Investment preferences, goals, special instructions..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('clientModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- Position Modal -->
+<div class="modal-overlay" id="posModal">
+  <div class="modal" style="width:420px">
+    <div class="modal-header">
+      <div class="modal-title">Add Position</div>
+      <button class="modal-close" onclick="closeModal('posModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Ticker *</label>
+          <select class="form-input" id="p-ticker">
+            <option>AAPL</option><option>MSFT</option><option>GOOGL</option>
+            <option>AMZN</option><option>TSLA</option><option>NVDA</option>
+            <option>META</option><option>NFLX</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Shares *</label>
+          <input class="form-input" id="p-shares" type="number" placeholder="100" min="1" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Avg Buy Price ($ per share) *</label>
+          <input class="form-input" id="p-price" type="number" placeholder="150.00" step="0.01" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('posModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePosition()">Add Position</button>
+    </div>
+  </div>
+</div>
+
+<!-- Transaction Modal -->
+<div class="modal-overlay" id="txModal">
+  <div class="modal" style="width:420px">
+    <div class="modal-header">
+      <div class="modal-title">Log Transaction</div>
+      <button class="modal-close" onclick="closeModal('txModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Type</label>
+          <select class="form-input" id="tx-type">
+            <option>BUY</option><option>SELL</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ticker</label>
+          <select class="form-input" id="tx-ticker">
+            <option>AAPL</option><option>MSFT</option><option>GOOGL</option>
+            <option>AMZN</option><option>TSLA</option><option>NVDA</option>
+            <option>META</option><option>NFLX</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Shares</label>
+          <input class="form-input" id="tx-shares" type="number" placeholder="10" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price per Share ($)</label>
+          <input class="form-input" id="tx-price" type="number" placeholder="150.00" step="0.01" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Date</label>
+          <input class="form-input" id="tx-date" type="date" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('txModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTx()">Log Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Confirm Delete</div>
+    <div class="confirm-msg" id="confirmMsg"></div>
+    <div class="confirm-btns">
+      <button class="btn" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ══════════════════════════════════════════════
+   InvestDesk — Client Portfolio Manager
+   Made by Abdulrazzak Kouwider
+══════════════════════════════════════════════ */
+
+const STOCKS = {
+  AAPL:  { name: 'Apple Inc.',       price: 182.52, open: 181.00 },
+  MSFT:  { name: 'Microsoft Corp.',  price: 378.91, open: 376.00 },
+  GOOGL: { name: 'Alphabet Inc.',    price: 140.23, open: 139.50 },
+  AMZN:  { name: 'Amazon.com',       price: 178.75, open: 177.00 },
+  TSLA:  { name: 'Tesla Inc.',       price: 248.42, open: 251.00 },
+  NVDA:  { name: 'NVIDIA Corp.',     price: 485.09, open: 480.00 },
+  META:  { name: 'Meta Platforms',   price: 505.36, open: 502.00 },
+  NFLX:  { name: 'Netflix Inc.',     price: 625.18, open: 622.00 },
+};
+
+const AVATAR_COLORS = [
+  ['#6366f1','#eef0fb'], ['#ec4899','#fdf2f8'], ['#10b981','#ecfdf5'],
+  ['#f59e0b','#fffbeb'], ['#3b82f6','#eff6ff'], ['#ef4444','#fef2f2'],
+  ['#8b5cf6','#f5f3ff'], ['#f97316','#fff7ed'],
+];
+
+let clients = [];
+let currentView = 'dashboard';
+let editingId   = null;
+let detailId    = null;
+let filterRisk  = '';
+let filterStatus = '';
+let searchQ     = '';
+
+function save() { localStorage.setItem('id_clients_v2', JSON.stringify(clients)); }
+function load() { clients = JSON.parse(localStorage.getItem('id_clients_v2') || '[]'); }
+function genId() { return 'CLT-' + String(clients.length + 1).padStart(4, '0'); }
+
+// ── Seed data ──────────────────────────────
+function seedData() {
+  clients = [
+    {
+      id:'CLT-0001', name:'Sarah Chen', email:'sarah.chen@gmail.com', phone:'+1 212-555-0101',
+      address:'88 Park Ave, New York, NY', type:'Individual', risk:'Aggressive', status:'Active',
+      joinDate:'2022-03-14', cash:24500, notes:'Prefers high-growth tech stocks. Quarterly review.',
+      colorIdx:0,
+      positions:[
+        { ticker:'NVDA', shares:100, avgPrice:320.00 },
+        { ticker:'TSLA', shares:50,  avgPrice:210.00 },
+        { ticker:'AAPL', shares:200, avgPrice:155.00 },
+      ],
+      transactions:[
+        { date:'2024-01-10', type:'BUY',  ticker:'NVDA', shares:100, price:320.00 },
+        { date:'2023-09-15', type:'BUY',  ticker:'TSLA', shares:50,  price:210.00 },
+        { date:'2023-06-01', type:'BUY',  ticker:'AAPL', shares:200, price:155.00 },
+      ]
+    },
+    {
+      id:'CLT-0002', name:'Marcus Williams', email:'m.williams@outlook.com', phone:'+1 312-555-0188',
+      address:'400 N Michigan Ave, Chicago, IL', type:'Individual', risk:'Moderate', status:'Active',
+      joinDate:'2021-11-20', cash:18200, notes:'Balanced portfolio. Interested in dividend stocks.',
+      colorIdx:1,
+      positions:[
+        { ticker:'MSFT', shares:100, avgPrice:290.00 },
+        { ticker:'GOOGL', shares:30, avgPrice:115.00 },
+        { ticker:'AMZN', shares:20,  avgPrice:145.00 },
+      ],
+      transactions:[
+        { date:'2024-02-05', type:'BUY',  ticker:'MSFT',  shares:20, price:390.00 },
+        { date:'2023-11-10', type:'SELL', ticker:'AMZN',  shares:10, price:175.00 },
+        { date:'2023-07-20', type:'BUY',  ticker:'GOOGL', shares:30, price:115.00 },
+      ]
+    },
+    {
+      id:'CLT-0003', name:'Apex Capital LLC', email:'invest@apexcap.com', phone:'+1 646-555-0234',
+      address:'1 World Trade Center, New York, NY', type:'Corporate', risk:'Conservative', status:'Active',
+      joinDate:'2020-06-01', cash:185000, notes:'Long-term value investing. ESG focus. Monthly reports.',
+      colorIdx:2,
+      positions:[
+        { ticker:'AAPL', shares:500, avgPrice:140.00 },
+        { ticker:'MSFT', shares:300, avgPrice:260.00 },
+        { ticker:'META', shares:100, avgPrice:350.00 },
+      ],
+      transactions:[
+        { date:'2024-01-22', type:'BUY',  ticker:'META',  shares:50,  price:490.00 },
+        { date:'2023-10-05', type:'BUY',  ticker:'AAPL',  shares:200, price:175.00 },
+        { date:'2023-04-15', type:'SELL', ticker:'GOOGL', shares:100, price:130.00 },
+      ]
+    },
+    {
+      id:'CLT-0004', name:'Dr. James Park', email:'jpark@medgroup.net', phone:'+1 310-555-0077',
+      address:'9200 Sunset Blvd, Los Angeles, CA', type:'Individual', risk:'Moderate', status:'Active',
+      joinDate:'2023-01-09', cash:12800, notes:'Physician. Focus on healthcare and tech. Risk-averse.',
+      colorIdx:3,
+      positions:[
+        { ticker:'NFLX', shares:50, avgPrice:380.00 },
+        { ticker:'META', shares:80, avgPrice:290.00 },
+        { ticker:'AMZN', shares:15, avgPrice:135.00 },
+      ],
+      transactions:[
+        { date:'2024-03-01', type:'BUY', ticker:'AMZN', shares:15, price:178.00 },
+        { date:'2023-12-10', type:'BUY', ticker:'META', shares:80, price:290.00 },
+        { date:'2023-06-01', type:'BUY', ticker:'NFLX', shares:50, price:380.00 },
+      ]
+    },
+    {
+      id:'CLT-0005', name:'Pinnacle Fund', email:'ops@pinnaclefund.io', phone:'+1 415-555-0312',
+      address:'555 Market St, San Francisco, CA', type:'Institutional', risk:'Aggressive', status:'Active',
+      joinDate:'2019-08-15', cash:620000, notes:'Hedge fund. High-frequency rebalancing. Weekly updates.',
+      colorIdx:4,
+      positions:[
+        { ticker:'NVDA',  shares:500, avgPrice:280.00 },
+        { ticker:'TSLA',  shares:200, avgPrice:195.00 },
+        { ticker:'GOOGL', shares:100, avgPrice:110.00 },
+        { ticker:'MSFT',  shares:300, avgPrice:250.00 },
+      ],
+      transactions:[
+        { date:'2024-02-28', type:'BUY',  ticker:'NVDA', shares:200, price:470.00 },
+        { date:'2024-01-15', type:'SELL', ticker:'TSLA', shares:100, price:220.00 },
+        { date:'2023-11-30', type:'BUY',  ticker:'MSFT', shares:100, price:375.00 },
+      ]
+    },
+    {
+      id:'CLT-0006', name:'Linda Torres', email:'ltorres@yahoo.com', phone:'+1 713-555-0056',
+      address:'2345 Main St, Houston, TX', type:'Individual', risk:'Conservative', status:'Inactive',
+      joinDate:'2022-09-30', cash:32000, notes:'Retirement portfolio. Capital preservation priority.',
+      colorIdx:5,
+      positions:[
+        { ticker:'AAPL', shares:100, avgPrice:165.00 },
+        { ticker:'MSFT', shares:100, avgPrice:300.00 },
+      ],
+      transactions:[
+        { date:'2023-08-10', type:'BUY', ticker:'AAPL', shares:100, price:165.00 },
+        { date:'2023-08-10', type:'BUY', ticker:'MSFT', shares:100, price:300.00 },
+      ]
+    },
+  ];
+  save();
+}
+
+// ── Calculations ───────────────────────────
+function portfolioValue(c) {
+  return (c.positions||[]).reduce((sum, p) => sum + p.shares * (STOCKS[p.ticker]?.price || p.avgPrice), 0) + (c.cash||0);
+}
+function portfolioCost(c) {
+  return (c.positions||[]).reduce((sum, p) => sum + p.shares * p.avgPrice, 0);
+}
+function pnl(c)    { return (portfolioValue(c) - (c.cash||0)) - portfolioCost(c); }
+function pnlPct(c) { const cost = portfolioCost(c); return cost ? pnl(c)/cost*100 : 0; }
+function totalAUM(){ return clients.reduce((s,c) => s + portfolioValue(c), 0); }
+
+// ── Format ─────────────────────────────────
+const fmt$  = v => '$' + Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtK  = v => { const a=Math.abs(v); return (v<0?'-':'') + (a>=1e6?'$'+(a/1e6).toFixed(2)+'M':a>=1e3?'$'+(a/1e3).toFixed(1)+'K':fmt$(v)); };
+const fmtPct= v => (v>=0?'+':'')+v.toFixed(2)+'%';
+const clr   = v => v>=0?'var(--green)':'var(--red)';
+
+// ── Avatar ─────────────────────────────────
+function initials(name) { return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function avatarStyle(c) {
+  const [fg,bg] = AVATAR_COLORS[c.colorIdx % AVATAR_COLORS.length];
+  return `background:${bg};color:${fg};border:1.5px solid ${fg}55`;
+}
+
+// ── Badges ─────────────────────────────────
+function riskBadge(r) {
+  const m = {Conservative:'badge-blue',Moderate:'badge-gold',Aggressive:'badge-red'};
+  return `<span class="badge ${m[r]||'badge-muted'}">${r}</span>`;
+}
+function typeBadge(t) {
+  const m = {Individual:'badge-purple',Institutional:'badge-blue',Corporate:'badge-green'};
+  return `<span class="badge ${m[t]||'badge-muted'}">${t}</span>`;
+}
+function statusBadge(s) {
+  const m = {Active:'badge-green',Inactive:'badge-muted',Prospect:'badge-orange'};
+  return `<span class="badge ${m[s]||'badge-muted'}">${s}</span>`;
+}
+function txBadge(t) {
+  return `<span class="badge ${t==='BUY'?'badge-green':'badge-red'}">${t}</span>`;
+}
+
+// ── Navigate ───────────────────────────────
+function navigate(view, id=null) {
+  currentView = view;
+  detailId = id;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const navEl = document.getElementById('nav-'+(view==='detail'?'clients':view));
+  if (navEl) navEl.classList.add('active');
+  const titles = {dashboard:'Dashboard',clients:'Clients',transactions:'All Transactions',detail:'Client Detail'};
+  document.getElementById('topbarTitle').textContent = titles[view]||view;
+  render();
+}
+
+function render() {
+  const el = document.getElementById('content');
+  if (currentView==='dashboard')    el.innerHTML = renderDashboard();
+  if (currentView==='clients')      el.innerHTML = renderClients();
+  if (currentView==='detail')       el.innerHTML = renderDetail();
+  if (currentView==='transactions') el.innerHTML = renderAllTransactions();
+}
+
+// ── Dashboard ──────────────────────────────
+function renderDashboard() {
+  const aum  = totalAUM();
+  const active = clients.filter(c=>c.status==='Active').length;
+  const avgP = clients.length ? aum/clients.length : 0;
+  const totalP = clients.reduce((s,c)=>s+pnl(c),0);
+  const topClients = [...clients].sort((a,b)=>portfolioValue(b)-portfolioValue(a)).slice(0,5);
+  const recentTx = clients.flatMap(c=>(c.transactions||[]).map(tx=>({...tx,clientName:c.name,clientId:c.id,colorIdx:c.colorIdx})))
+    .sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+  const riskCounts = {Conservative:0,Moderate:0,Aggressive:0};
+  clients.forEach(c => riskCounts[c.risk]=(riskCounts[c.risk]||0)+1);
+  const maxR = Math.max(...Object.values(riskCounts),1);
+
+  return `
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon">💼</div>
+        <div class="stat-label">Total AUM</div>
+        <div class="stat-value">${fmtK(aum)}</div>
+        <div class="stat-sub up">↑ ${clients.length} clients</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-label">Total P&amp;L</div>
+        <div class="stat-value" style="color:${clr(totalP)}">${totalP>=0?'+':''}${fmtK(totalP)}</div>
+        <div class="stat-sub ${totalP>=0?'up':'dn'}">${fmtPct(portfolioCost({positions:clients.flatMap(c=>c.positions||[])}) ? totalP/portfolioCost({positions:clients.flatMap(c=>c.positions||[])})*100 : 0)} overall</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Active Clients</div>
+        <div class="stat-value">${active}</div>
+        <div class="stat-sub">${clients.length-active} inactive / prospect</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-label">Avg Portfolio</div>
+        <div class="stat-value">${fmtK(avgP)}</div>
+        <div class="stat-sub">per client</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div>
+        <div class="panel" style="margin-bottom:1.1rem">
+          <div class="panel-header">
+            <div class="panel-title">Top Clients</div>
+            <button class="btn btn-sm" onclick="navigate('clients')">View All →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Client</th><th>Type</th><th>Risk</th>
+                <th class="td-right">Portfolio</th><th class="td-right">P&amp;L</th><th>Status</th>
+              </tr></thead>
+              <tbody>
+                ${topClients.map(c=>`
+                <tr style="cursor:pointer" onclick="navigate('detail','${c.id}')">
+                  <td>
+                    <div style="display:flex;align-items:center;gap:0.6rem">
+                      <div class="client-avatar" style="${avatarStyle(c)};width:28px;height:28px;font-size:0.6rem;border-radius:6px">${initials(c.name)}</div>
+                      <div>
+                        <div style="font-weight:600;font-size:0.78rem">${c.name}</div>
+                        <div class="td-mono" style="color:var(--muted);font-size:0.58rem">${c.id}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>${typeBadge(c.type)}</td>
+                  <td>${riskBadge(c.risk)}</td>
+                  <td class="td-right td-mono" style="font-weight:700">${fmtK(portfolioValue(c))}</td>
+                  <td class="td-right td-mono" style="color:${clr(pnl(c))};font-weight:700">${pnl(c)>=0?'+':''}${fmtK(pnl(c))}</td>
+                  <td>${statusBadge(c.status)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Recent Transactions</div>
+            <button class="btn btn-sm" onclick="navigate('transactions')">All →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Client</th><th>Type</th><th>Ticker</th><th class="td-right">Shares</th><th class="td-right">Total</th></tr></thead>
+              <tbody>
+                ${recentTx.map(tx=>`
+                <tr>
+                  <td class="td-mono" style="color:var(--text2);font-size:0.62rem">${tx.date}</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:0.45rem">
+                      <div class="client-avatar" style="${avatarStyle({colorIdx:tx.colorIdx})};width:22px;height:22px;font-size:0.52rem;border-radius:5px">${initials(tx.clientName)}</div>
+                      <span style="font-size:0.75rem;font-weight:500">${tx.clientName}</span>
+                    </div>
+                  </td>
+                  <td>${txBadge(tx.type)}</td>
+                  <td class="td-mono" style="font-weight:700;color:var(--accent)">${tx.ticker}</td>
+                  <td class="td-right td-mono">${tx.shares}</td>
+                  <td class="td-right td-mono" style="font-weight:700">${fmt$(tx.shares*tx.price)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel" style="margin-bottom:1.1rem">
+          <div class="panel-header"><div class="panel-title">Risk Distribution</div></div>
+          <div class="panel-body">
+            ${Object.entries(riskCounts).map(([risk,count])=>`
+            <div class="risk-item">
+              <div class="risk-label">${risk}</div>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar-fill" style="width:${count/maxR*100}%;background:${risk==='Conservative'?'var(--blue)':risk==='Moderate'?'var(--orange)':'var(--red)'}"></div>
+              </div>
+              <div class="risk-count" style="color:${risk==='Conservative'?'var(--blue)':risk==='Moderate'?'var(--orange)':'var(--red)'}">${count}</div>
+            </div>`).join('')}
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Live Prices</div>
+            <span class="live-dot"></span>
+          </div>
+          <div class="panel-body">
+            ${Object.entries(STOCKS).map(([ticker,s])=>{
+              const chg=(s.price-s.open)/s.open*100;
+              return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem">
+                <span class="td-mono" style="font-weight:700;color:var(--accent);font-size:0.7rem">${ticker}</span>
+                <div style="text-align:right">
+                  <div class="td-mono" style="font-weight:700;font-size:0.78rem" id="lp-${ticker}">${fmt$(s.price)}</div>
+                  <div class="td-mono" style="font-size:0.58rem;color:${chg>=0?'var(--green)':'var(--red)'}" id="lc-${ticker}">${fmtPct(chg)}</div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Clients view ───────────────────────────
+function renderClients() {
+  const filtered = clients.filter(c => {
+    const q = searchQ.toLowerCase();
+    return (!q || c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || c.email.toLowerCase().includes(q))
+        && (!filterRisk   || c.risk===filterRisk)
+        && (!filterStatus || c.status===filterStatus);
+  });
+
+  return `
+    <div class="clients-toolbar">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" placeholder="Search by name, ID or email..." value="${searchQ}"
+          oninput="searchQ=this.value;render()" />
+      </div>
+      <select onchange="filterRisk=this.value;render()">
+        <option value="">All Risk Profiles</option>
+        <option ${filterRisk==='Conservative'?'selected':''}>Conservative</option>
+        <option ${filterRisk==='Moderate'?'selected':''}>Moderate</option>
+        <option ${filterRisk==='Aggressive'?'selected':''}>Aggressive</option>
+      </select>
+      <select onchange="filterStatus=this.value;render()">
+        <option value="">All Statuses</option>
+        <option ${filterStatus==='Active'?'selected':''}>Active</option>
+        <option ${filterStatus==='Inactive'?'selected':''}>Inactive</option>
+        <option ${filterStatus==='Prospect'?'selected':''}>Prospect</option>
+      </select>
+      <button class="btn btn-primary" onclick="openAddClient()">+ Add Client</button>
+    </div>
+
+    ${filtered.length===0 ? `<div class="empty"><div class="empty-icon">◎</div><p>No clients found</p></div>` :
+    `<div class="clients-grid">
+      ${filtered.map(c => {
+        const val = portfolioValue(c);
+        const p   = pnl(c);
+        const pp  = pnlPct(c);
+        return `
+        <div class="client-card">
+          <div class="client-card-header">
+            <div class="client-avatar client-card-click" style="${avatarStyle(c)}" onclick="navigate('detail','${c.id}')">${initials(c.name)}</div>
+            <div class="client-info client-card-click" onclick="navigate('detail','${c.id}')">
+              <div class="client-info-name">${c.name}</div>
+              <div class="client-info-id">${c.id} · ${c.email}</div>
+            </div>
+            <div class="client-card-actions">
+              <button class="btn btn-xs" onclick="event.stopPropagation();openEditClient('${c.id}')" title="Edit">✎</button>
+              <button class="btn btn-xs btn-danger" onclick="event.stopPropagation();confirmDelete('${c.id}')" title="Delete">⊗</button>
+            </div>
+          </div>
+          <div class="client-badges">${typeBadge(c.type)} ${riskBadge(c.risk)} ${statusBadge(c.status)}</div>
+          <div class="client-card-footer">
+            <div>
+              <div class="client-portfolio-lbl">Portfolio</div>
+              <div class="client-portfolio-val">${fmtK(val)}</div>
+            </div>
+            <div style="text-align:right">
+              <div class="client-portfolio-lbl">P&amp;L</div>
+              <div class="client-pnl" style="color:${clr(p)}">${p>=0?'+':''}${fmtK(p)} (${fmtPct(pp)})</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`}`;
+}
+
+// ── Client Detail ──────────────────────────
+function renderDetail() {
+  const c = clients.find(x=>x.id===detailId);
+  if (!c) return '<div class="empty"><div class="empty-icon">✕</div><p>Client not found</p></div>';
+
+  const val    = portfolioValue(c);
+  const p      = pnl(c);
+  const pp     = pnlPct(c);
+  const posVal = val - (c.cash||0);
+  const allocs = (c.positions||[]).map((pos,idx) => {
+    const curr   = STOCKS[pos.ticker]?.price||pos.avgPrice;
+    const posValue = pos.shares*curr;
+    const posPnl   = pos.shares*(curr-pos.avgPrice);
+    return {...pos, curr, posValue, posPnl, idx, pct: posVal?posValue/posVal*100:0};
+  }).sort((a,b)=>b.posValue-a.posValue);
+  const COLORS = ['#6366f1','#ec4899','#10b981','#f59e0b','#3b82f6','#ef4444','#8b5cf6','#f97316'];
+
+  return `
+    <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:1.2rem">
+      <button class="btn btn-sm btn-ghost" onclick="navigate('clients')">← Back</button>
+    </div>
+
+    <div class="detail-header">
+      <div class="detail-top">
+        <div class="detail-avatar" style="${avatarStyle(c)}">${initials(c.name)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="detail-name">${c.name}</div>
+          <div class="detail-id">${c.id} · Joined ${c.joinDate}</div>
+          <div style="display:flex;gap:0.4rem;margin-top:0.5rem;flex-wrap:wrap">
+            ${typeBadge(c.type)} ${riskBadge(c.risk)} ${statusBadge(c.status)}
+          </div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn btn-sm" onclick="openEditClient('${c.id}')">✎ Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="confirmDelete('${c.id}')">⊗ Delete</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="detail-meta">
+        ${[['Email',c.email],['Phone',c.phone||'—'],['Address',c.address||'—'],['Cash Balance',fmt$(c.cash||0)]].map(([l,v])=>
+          `<div class="detail-meta-item"><div class="stat-label">${l}</div><div class="val">${v}</div></div>`
+        ).join('')}
+      </div>
+      ${c.notes ? `<div class="divider"></div><div style="font-size:0.75rem;color:var(--text2);line-height:1.65">${c.notes}</div>` : ''}
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:1.3rem">
+      <div class="stat-card">
+        <div class="stat-label">Total Portfolio</div>
+        <div class="stat-value">${fmtK(val)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unrealized P&amp;L</div>
+        <div class="stat-value" style="color:${clr(p)}">${p>=0?'+':''}${fmtK(p)}</div>
+        <div class="stat-sub ${pp>=0?'up':'dn'}">${fmtPct(pp)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Positions</div>
+        <div class="stat-value">${(c.positions||[]).length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cash</div>
+        <div class="stat-value">${fmtK(c.cash||0)}</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 270px;gap:1.2rem;margin-bottom:1.2rem">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Holdings</div>
+          <button class="btn btn-sm btn-primary" onclick="openAddPosition('${c.id}')">+ Add Position</button>
+        </div>
+        <div class="table-wrap">
+          ${allocs.length===0 ? '<div class="empty"><div class="empty-icon">◎</div><p>No positions yet</p></div>' :
+          `<table>
+            <thead><tr>
+              <th>Ticker</th><th>Company</th><th class="td-right">Shares</th>
+              <th class="td-right">Avg Price</th><th class="td-right">Current</th>
+              <th class="td-right">Value</th><th class="td-right">P&amp;L</th><th class="td-right">P&amp;L %</th><th></th>
+            </tr></thead>
+            <tbody>
+              ${allocs.map((a,i)=>{
+                const pp2 = a.avgPrice?(a.curr-a.avgPrice)/a.avgPrice*100:0;
+                return `<tr>
+                  <td><span class="td-mono" style="font-weight:700;color:${COLORS[i%COLORS.length]}">${a.ticker}</span></td>
+                  <td style="color:var(--text2);font-size:0.7rem">${STOCKS[a.ticker]?.name||''}</td>
+                  <td class="td-right td-mono">${a.shares}</td>
+                  <td class="td-right td-mono">${fmt$(a.avgPrice)}</td>
+                  <td class="td-right td-mono" id="dp-${c.id}-${a.ticker}">${fmt$(a.curr)}</td>
+                  <td class="td-right td-mono" style="font-weight:700">${fmtK(a.posValue)}</td>
+                  <td class="td-right td-mono" style="color:${clr(a.posPnl)};font-weight:700">${a.posPnl>=0?'+':''}${fmtK(a.posPnl)}</td>
+                  <td class="td-right td-mono" style="color:${clr(pp2)};font-weight:700">${fmtPct(pp2)}</td>
+                  <td><button class="btn btn-xs btn-danger" onclick="confirmDeletePosition('${c.id}','${a.ticker}')">✕</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Allocation</div></div>
+        <div class="panel-body">
+          ${allocs.map((a,i)=>`
+          <div class="alloc-bar">
+            <div class="alloc-label">
+              <span class="alloc-ticker" style="color:${COLORS[i%COLORS.length]}">${a.ticker}</span>
+              <span class="alloc-pct">${a.pct.toFixed(1)}%</span>
+            </div>
+            <div class="alloc-track">
+              <div class="alloc-fill" style="width:${a.pct}%;background:${COLORS[i%COLORS.length]}"></div>
+            </div>
+          </div>`).join('')}
+          ${allocs.length && val ? `
+          <div class="alloc-bar" style="margin-top:0.9rem">
+            <div class="alloc-label">
+              <span class="alloc-ticker" style="color:var(--muted)">CASH</span>
+              <span class="alloc-pct">${((c.cash||0)/val*100).toFixed(1)}%</span>
+            </div>
+            <div class="alloc-track">
+              <div class="alloc-fill" style="width:${(c.cash||0)/val*100}%;background:var(--muted)"></div>
+            </div>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Transaction History</div>
+        <button class="btn btn-sm" onclick="openAddTx('${c.id}')">+ Log Transaction</button>
+      </div>
+      <div class="table-wrap">
+        ${!(c.transactions||[]).length ? '<div class="empty"><p>No transactions yet</p></div>' :
+        `<table>
+          <thead><tr><th>Date</th><th>Type</th><th>Ticker</th><th class="td-right">Shares</th><th class="td-right">Price</th><th class="td-right">Total</th></tr></thead>
+          <tbody>
+            ${[...(c.transactions||[])].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(tx=>`
+            <tr>
+              <td class="td-mono" style="color:var(--text2);font-size:0.62rem">${tx.date}</td>
+              <td>${txBadge(tx.type)}</td>
+              <td class="td-mono" style="font-weight:700;color:var(--accent)">${tx.ticker}</td>
+              <td class="td-right td-mono">${tx.shares}</td>
+              <td class="td-right td-mono">${fmt$(tx.price)}</td>
+              <td class="td-right td-mono" style="font-weight:700">${fmt$(tx.shares*tx.price)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`}
+      </div>
+    </div>`;
+}
+
+// ── All Transactions ───────────────────────
+function renderAllTransactions() {
+  const all = clients.flatMap(c=>(c.transactions||[]).map(tx=>({...tx,clientName:c.name,clientId:c.id,colorIdx:c.colorIdx})))
+    .sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  return `
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">All Transactions (${all.length})</div>
+      </div>
+      <div class="table-wrap">
+        ${!all.length ? '<div class="empty"><div class="empty-icon">⇄</div><p>No transactions yet</p></div>' :
+        `<table>
+          <thead><tr><th>Date</th><th>Client</th><th>Type</th><th>Ticker</th><th class="td-right">Shares</th><th class="td-right">Price</th><th class="td-right">Total</th></tr></thead>
+          <tbody>
+            ${all.map(tx=>`
+            <tr style="cursor:pointer" onclick="navigate('detail','${tx.clientId}')">
+              <td class="td-mono" style="color:var(--text2);font-size:0.62rem">${tx.date}</td>
+              <td>
+                <div style="display:flex;align-items:center;gap:0.45rem">
+                  <div class="client-avatar" style="${avatarStyle({colorIdx:tx.colorIdx})};width:24px;height:24px;font-size:0.55rem;border-radius:5px">${initials(tx.clientName)}</div>
+                  <span style="font-weight:500;font-size:0.77rem">${tx.clientName}</span>
+                </div>
+              </td>
+              <td>${txBadge(tx.type)}</td>
+              <td class="td-mono" style="font-weight:700;color:var(--accent)">${tx.ticker}</td>
+              <td class="td-right td-mono">${tx.shares}</td>
+              <td class="td-right td-mono">${fmt$(tx.price)}</td>
+              <td class="td-right td-mono" style="font-weight:700">${fmt$(tx.shares*tx.price)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`}
+      </div>
+    </div>`;
+}
+
+// ── Client CRUD ────────────────────────────
+function openAddClient() {
+  editingId = null;
+  document.getElementById('clientModalTitle').textContent = 'Add Client';
+  ['name','email','phone','address','notes'].forEach(f=>document.getElementById('f-'+f).value='');
+  document.getElementById('f-type').value   = 'Individual';
+  document.getElementById('f-risk').value   = 'Moderate';
+  document.getElementById('f-status').value = 'Active';
+  document.getElementById('f-cash').value   = '';
+  document.getElementById('f-date').value   = new Date().toISOString().split('T')[0];
+  openModal('clientModal');
+}
+
+function openEditClient(id) {
+  const c = clients.find(x=>x.id===id);
+  if (!c) return;
+  editingId = id;
+  document.getElementById('clientModalTitle').textContent = 'Edit Client';
+  document.getElementById('f-name').value    = c.name;
+  document.getElementById('f-email').value   = c.email;
+  document.getElementById('f-phone').value   = c.phone||'';
+  document.getElementById('f-address').value = c.address||'';
+  document.getElementById('f-notes').value   = c.notes||'';
+  document.getElementById('f-type').value    = c.type;
+  document.getElementById('f-risk').value    = c.risk;
+  document.getElementById('f-status').value  = c.status;
+  document.getElementById('f-cash').value    = c.cash||0;
+  document.getElementById('f-date').value    = c.joinDate;
+  openModal('clientModal');
+}
+
+function saveClient() {
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  if (!name||!email) { toast('Name and email are required','error'); return; }
+
+  if (editingId) {
+    const c = clients.find(x=>x.id===editingId);
+    Object.assign(c, {
+      name, email,
+      phone:    document.getElementById('f-phone').value.trim(),
+      address:  document.getElementById('f-address').value.trim(),
+      notes:    document.getElementById('f-notes').value.trim(),
+      type:     document.getElementById('f-type').value,
+      risk:     document.getElementById('f-risk').value,
+      status:   document.getElementById('f-status').value,
+      cash:     parseFloat(document.getElementById('f-cash').value)||0,
+      joinDate: document.getElementById('f-date').value,
+    });
+    toast('Client updated');
+  } else {
+    clients.push({
+      id: genId(), name, email,
+      phone:    document.getElementById('f-phone').value.trim(),
+      address:  document.getElementById('f-address').value.trim(),
+      notes:    document.getElementById('f-notes').value.trim(),
+      type:     document.getElementById('f-type').value,
+      risk:     document.getElementById('f-risk').value,
+      status:   document.getElementById('f-status').value,
+      cash:     parseFloat(document.getElementById('f-cash').value)||0,
+      joinDate: document.getElementById('f-date').value,
+      colorIdx: clients.length % AVATAR_COLORS.length,
+      positions: [],
+      transactions: [],
+    });
+    toast('Client added');
+  }
+  save(); closeModal('clientModal'); render();
+}
+
+function confirmDelete(id) {
+  const c = clients.find(x=>x.id===id);
+  document.getElementById('confirmMsg').textContent = `Delete "${c.name}" (${c.id})? This cannot be undone.`;
+  document.getElementById('confirmOk').onclick = () => { deleteClient(id); closeConfirm(); };
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('open'); }
+function deleteClient(id) {
+  clients = clients.filter(x=>x.id!==id);
+  save(); toast('Client deleted'); navigate('clients');
+}
+
+// ── Position CRUD ──────────────────────────
+let posClientId = null;
+function openAddPosition(id) { posClientId=id; document.getElementById('p-shares').value=''; document.getElementById('p-price').value=''; openModal('posModal'); }
+function savePosition() {
+  const c      = clients.find(x=>x.id===posClientId);
+  const ticker = document.getElementById('p-ticker').value;
+  const shares = parseInt(document.getElementById('p-shares').value);
+  const price  = parseFloat(document.getElementById('p-price').value);
+  if (!shares||!price) { toast('Fill all fields','error'); return; }
+  const existing = c.positions.find(p=>p.ticker===ticker);
+  if (existing) {
+    const totalCost = existing.shares*existing.avgPrice + shares*price;
+    existing.shares += shares;
+    existing.avgPrice = totalCost/existing.shares;
+  } else {
+    c.positions.push({ticker,shares,avgPrice:price});
+  }
+  save(); closeModal('posModal'); render(); toast('Position added');
+}
+
+function confirmDeletePosition(clientId, ticker) {
+  document.getElementById('confirmMsg').textContent = `Remove ${ticker} position? This cannot be undone.`;
+  document.getElementById('confirmOk').onclick = () => { deletePosition(clientId,ticker); closeConfirm(); };
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function deletePosition(clientId, ticker) {
+  const c = clients.find(x=>x.id===clientId);
+  c.positions = c.positions.filter(p=>p.ticker!==ticker);
+  save(); render(); toast('Position removed'); closeConfirm();
+}
+
+// ── Transactions ───────────────────────────
+let txClientId = null;
+function openAddTx(id) {
+  txClientId = id;
+  document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+  openModal('txModal');
+}
+function saveTx() {
+  const c      = clients.find(x=>x.id===txClientId);
+  const type   = document.getElementById('tx-type').value;
+  const ticker = document.getElementById('tx-ticker').value;
+  const shares = parseInt(document.getElementById('tx-shares').value);
+  const price  = parseFloat(document.getElementById('tx-price').value);
+  const date   = document.getElementById('tx-date').value;
+  if (!shares||!price||!date) { toast('Fill all fields','error'); return; }
+  c.transactions.push({date,type,ticker,shares,price});
+  save(); closeModal('txModal'); render(); toast('Transaction logged');
+}
+
+// ── Modal helpers ──────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── Toast ──────────────────────────────────
+function toast(msg, type='success') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${type==='success'?'✓':'✕'}</span> ${msg}`;
+  wrap.appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+// ── Live prices ────────────────────────────
+function updatePrices() {
+  Object.entries(STOCKS).forEach(([ticker,s]) => {
+    const chg = (s.price-s.open)/s.open*100;
+    const pe = document.getElementById('lp-'+ticker);
+    const ce = document.getElementById('lc-'+ticker);
+    if (pe) pe.textContent = fmt$(s.price);
+    if (ce) { ce.textContent = fmtPct(chg); ce.style.color = chg>=0?'var(--green)':'var(--red)'; }
+  });
+}
+function updateTickerBar() {
+  const bar = document.getElementById('tickerBar');
+  ['AAPL','MSFT','NVDA','TSLA','META'].forEach(t => {
+    const s = STOCKS[t];
+    const chg = (s.price-s.open)/s.open*100;
+    let item = document.getElementById('tick-'+t);
+    if (!item) {
+      item = document.createElement('div');
+      item.id = 'tick-'+t;
+      item.className = 'ticker-item';
+      bar.appendChild(item);
+    }
+    item.innerHTML = `<span class="ticker-sym">${t}</span><span class="ticker-price">${fmt$(s.price)}</span><span class="ticker-chg ${chg>=0?'up':'dn'}">${fmtPct(chg)}</span>`;
+  });
+}
+
+setInterval(() => {
+  Object.keys(STOCKS).forEach(t => {
+    const move = (Math.random()-0.49)*0.006;
+    STOCKS[t].price = Math.round(STOCKS[t].price*(1+move)*100)/100;
+  });
+  updateTickerBar();
+  updatePrices();
+}, 3000);
+
+// ── Init ───────────────────────────────────
+load();
+if (!clients.length) seedData();
+updateTickerBar();
+render();
+</script>
+</body>
+</html>
